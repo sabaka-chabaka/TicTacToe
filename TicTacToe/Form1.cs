@@ -5,7 +5,7 @@ public partial class Form1 : Form
     private readonly FieldType[,] _board = new FieldType[3, 3];
     private readonly Button[,] _buttons = new Button[3, 3];
     private FieldType _currentPlayer = FieldType.Cross;
-    private FieldType _robotPlayer = FieldType.Zero;
+    private const FieldType RobotPlayer = FieldType.Zero;
     private Label _statusLabel = null!;
     private Button _restartButton = null!;
     private bool _gameOver;
@@ -46,7 +46,7 @@ public partial class Form1 : Form
                     Tag = (r, c),
                     TabStop = false
                 };
-                button.Click += (s, e) => HandleCellClick(r, c);
+                button.Click += (_, _) => HandleCellClick(r, c);
                 _buttons[row, col] = button;
                 Controls.Add(button);
             }
@@ -59,11 +59,11 @@ public partial class Form1 : Form
             Location = new Point(margin, startY + 3 * (cellSize + 5) + 10),
             Size = new Size(3 * cellSize + 10, 35)
         };
-        _restartButton.Click += (s, e) => ResetGame();
+        _restartButton.Click += (_, _) => ResetGame();
         Controls.Add(_restartButton);
     }
 
-    public bool PlaceMark(int row, int col)
+    private bool PlaceMark(int row, int col)
     {
         if (_gameOver)
             return false;
@@ -99,30 +99,28 @@ public partial class Form1 : Form
 
     private void HandleCellClick(int row, int col)
     {
-        if (_currentPlayer != _robotPlayer && PlaceMark(row, col))
+        if (_currentPlayer != RobotPlayer && PlaceMark(row, col))
         {
-            if (!_gameOver && _currentPlayer == _robotPlayer)
+            if (!_gameOver && _currentPlayer == RobotPlayer)
             {
                 MakeRobotMove();
             }
         }
     }
 
-    public bool MakeRobotMove()
+    private void MakeRobotMove()
     {
-        if (_gameOver || _currentPlayer != _robotPlayer)
-            return false;
+        if (_gameOver || _currentPlayer != RobotPlayer) return;
 
         var (bestRow, bestCol) = GetBestMove();
-        if (bestRow == -1 || bestCol == -1)
-            return false;
+        if (bestRow == -1 || bestCol == -1) return;
 
-        return PlaceMark(bestRow, bestCol);
+        PlaceMark(bestRow, bestCol);
     }
 
-    public (int row, int col) GetBestMove()
+    private (int row, int col) GetBestMove()
     {
-        FieldType human = _robotPlayer == FieldType.Cross ? FieldType.Zero : FieldType.Cross;
+        FieldType human = FieldType.Cross;
         int bestScore = int.MinValue;
         (int row, int col) bestMove = (-1, -1);
 
@@ -132,8 +130,8 @@ public partial class Form1 : Form
             {
                 if (_board[r, c] == FieldType.None)
                 {
-                    _board[r, c] = _robotPlayer;
-                    int score = Minimax(0, false, _robotPlayer, human);
+                    _board[r, c] = RobotPlayer;
+                    int score = Minimax(0, false, RobotPlayer, human);
                     _board[r, c] = FieldType.None;
 
                     if (score > bestScore)
@@ -227,7 +225,7 @@ public partial class Form1 : Form
         return true;
     }
 
-    public void ResetGame()
+    private void ResetGame()
     {
         for (int r = 0; r < 3; r++)
         {
